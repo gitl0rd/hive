@@ -5,7 +5,9 @@ import { sampleHiveTitles, sampleTodoistSource } from '../demo/sampleData';
 import type { Settings } from '../store/settings';
 import type { TodoistSource } from '../store/useHive';
 import { fetchTodoistBoard } from '../todoist/api';
+import { log } from '../domain/logLines';
 import { DesktopLayout } from './DesktopLayout';
+import { FocusPanel, type FocusTask } from './FocusPanel';
 import { MobileLayout } from './MobileLayout';
 import { SettingsPanel } from './SettingsPanel';
 import { layout } from './theme';
@@ -29,6 +31,8 @@ export function Screen(props: ScreenProps) {
   const { width } = useWindowDimensions();
   const desktop = width >= layout.desktopMinWidth;
   const [cfgOpen, setCfgOpen] = useState(false);
+  /** Task the focus timer is open for (a snapshot of the winner when the clock was pressed) */
+  const [focusTask, setFocusTask] = useState<FocusTask | null>(null);
   const osReduceMotion = useOsReduceMotion();
 
   const source: TodoistSource = useMemo(
@@ -52,6 +56,10 @@ export function Screen(props: ScreenProps) {
     logCollapsed: settings.logCollapsed,
     onToggleLog: () =>
       props.onSettingsChange({ ...settings, logCollapsed: !settings.logCollapsed }),
+    onFocus: () => {
+      const w = board.winner;
+      if (w) setFocusTask({ title: w.title, projectName: w.projectName, daysLate: w.daysLate });
+    },
   };
 
   return (
@@ -61,6 +69,19 @@ export function Screen(props: ScreenProps) {
       ) : (
         <MobileLayout board={board} coin={coin} chrome={chrome} />
       )}
+      {focusTask ? (
+        <FocusPanel
+          task={focusTask}
+          minutes={settings.focusMinutes}
+          onMinutes={(m) => props.onSettingsChange({ ...settings, focusMinutes: m })}
+          haptics={settings.haptics}
+          onStart={(m) => board.actions.logLine(log.focusStart(new Date(), focusTask.title, m))}
+          onEnd={(finished, minutesIn) =>
+            board.actions.logLine(log.focusEnd(new Date(), finished, minutesIn))
+          }
+          onClose={() => setFocusTask(null)}
+        />
+      ) : null}
       {cfgOpen ? (
         <SettingsPanel
           mode={mode}

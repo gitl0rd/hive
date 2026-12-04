@@ -25,6 +25,10 @@ export const log = {
   ready: (now: Date) => `${hhmm(now)} > ready.`,
   reset: (now: Date, wasFlying: boolean) =>
     `${hhmm(now)} > ${wasFlying ? 'recall bee ... flight aborted' : 'reset comb ... bee home'}`,
+  focusStart: (now: Date, title: string, minutes: number) =>
+    `${hhmm(now)} > focus ${title.toLowerCase()} --${minutes}m`,
+  focusEnd: (now: Date, finished: boolean, minutesIn: number) =>
+    `${hhmm(now)} > focus ${finished ? 'complete' : `exit early ... ${minutesIn}m in`}`,
   badTokenHint: () => '      fix: settings cog > REPLACE TOKEN',
   syncFailed: (now: Date, reason: string) =>
     `${hhmm(now)} > sync todoist ... FAILED (${reason}), kept last data`,

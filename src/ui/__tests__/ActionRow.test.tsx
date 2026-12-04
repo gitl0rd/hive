@@ -29,4 +29,13 @@ describe('ActionRow', () => {
     expect(onRemove).toHaveBeenCalled();
     expect(onAgain).toHaveBeenCalled();
   });
+
+  it('clock button only with onFocus, after AGAIN', async () => {
+    const onFocus = jest.fn();
+    const { rerender } = await render(<ActionRow source="hive" title="Gym" />);
+    expect(screen.queryByLabelText('Focus timer for Gym')).toBeNull();
+    await rerender(<ActionRow source="hive" title="Gym" onFocus={onFocus} />);
+    await fireEvent.press(screen.getByLabelText('Focus timer for Gym'));
+    expect(onFocus).toHaveBeenCalled();
+  });
 });
