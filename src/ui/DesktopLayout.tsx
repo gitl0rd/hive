@@ -107,6 +107,7 @@ export function DesktopLayout({
                 onDone={actions.done}
                 onRemove={actions.remove}
                 onAgain={actions.spin}
+                onFocus={chrome.onFocus}
                 height={60}
                 fontSize={30}
               />

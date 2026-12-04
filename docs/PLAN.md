@@ -298,3 +298,12 @@ Owner request (iPhone PWA). `src/ui/haptics.ts` (native, expo-haptics) / `haptic
 
 Owner request (iPhone PWA screenshot). `apple-mobile-web-app-status-bar-style` is `black-translucent`, so the app runs up behind the clock (SafeAreaView keeps content clear) instead of sitting under a black band. When running as an installed phone web app (`navigator.standalone` on iOS, or `display-mode: standalone` + coarse pointer), the drawn CRT bezel line is left out: the phone's own rounded screen edge is the bezel. Scanlines and vignette stay. Browser tabs, desktop and native keep the bezel. iOS reads the status-bar setting at install time, so re-add to the home screen.
 - Bottom gap (iOS bug): with the translucent status bar, iOS still sizes a home-screen app one status-bar height short, leaving a bare band under the footer. `src/ui/viewportFix.web.ts` stretches `<html>` to the full screen height in a home-screen app when the shortfall is status-bar sized (≤ 80px); `standaloneHeight.ts` is the pure, tested rule. Browser tabs and a future iOS without the bug are left alone.
+
+## 15. Focus timer (post-v1)
+
+Owner request: after a landing, a pixel clock button sits after AGAIN in the action row. It opens `FOCUS.SYS`, a modal over the board (same scrim as CFG.SYS) with the landed task's title + project and a big countdown.
+- Set the length with `-` / `+` (1-minute steps up to 5, then 5-minute steps, 1–180 min) or quick picks 5 · 15 · 25 · 45 · 60; the last length is remembered in settings (`focusMinutes`, default 25). `[ CLOSE ]` before START does nothing else.
+- `▶ START` → countdown + a 20-block meter; `PAUSE` / `RESUME`; `EXIT EARLY` closes it at any time. At 00:00: `TIME'S UP` (inverse), heavy haptic, `[ CLOSE ]`.
+- `src/domain/focusTimer.ts` (pure, tested) runs on the wall clock (an end time, not a tick counter), so a throttled background tab still ends on time. Web: the tab title shows the countdown while it runs.
+- Log: `HH:MM > focus <title> --25m`, then `focus complete` or `focus exit early ... Nm in`. The landing stays as it was (DONE/OPEN/REMOVE still there after closing); the timer never touches Todoist.
+- Not a pomodoro: no breaks or cycles. The timer lives while the panel is open; it isn't restored after an app restart, and there is no notification when the app is in the background.

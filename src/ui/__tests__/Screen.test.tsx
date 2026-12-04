@@ -16,6 +16,7 @@ const settings = (over: Partial<Settings> = {}): Settings => ({
   reducedMotion: false,
   theme: 'hive',
   logCollapsed: false,
+  focusMinutes: 25,
   ...over,
 });
 
@@ -108,6 +109,40 @@ describe('Screen (Demo mode)', () => {
     expect(screen.getByText(/reset comb \.\.\. bee home/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('tab', { name: 'LOG' }));
     expect(screen.getAllByText('DEL')).toHaveLength(1); // the landing stays in history
+  });
+});
+
+describe('Screen focus timer', () => {
+  it('clock button next to AGAIN opens focus for the winner; exit logs it', async () => {
+    const onSettingsChange = jest.fn();
+    await render(
+      <Screen
+        mode="demo"
+        token={null}
+        settings={settings({ reducedMotion: true })}
+        onSettingsChange={onSettingsChange}
+        onReplaceToken={jest.fn()}
+        onForgetToken={jest.fn()}
+        onLeaveDemo={jest.fn()}
+      />,
+    );
+    await waitFor(() => expect(screen.getByLabelText('Spin')).toBeTruthy());
+    expect(screen.queryByLabelText(/^Focus timer for/)).toBeNull(); // only after a landing
+    await fireEvent.press(screen.getByLabelText('Spin'));
+    await waitFor(() => expect(screen.getByLabelText('Spin again')).toBeTruthy());
+
+    await fireEvent.press(screen.getByLabelText(/^Focus timer for/));
+    expect(screen.getByText('FOCUS.SYS')).toBeTruthy();
+    expect(screen.getByText('25:00')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: '15 minutes' }));
+    expect(onSettingsChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ focusMinutes: 15 }),
+    );
+    await fireEvent.press(screen.getByLabelText('Start 15 minute focus timer'));
+    await fireEvent.press(screen.getByLabelText('Exit focus early'));
+    expect(screen.queryByText('FOCUS.SYS')).toBeNull();
+    expect(screen.getByLabelText('Spin again')).toBeTruthy(); // still landed
+    expect(screen.getByText(/focus exit early \.\.\. 0m in/)).toBeTruthy();
   });
 });
 

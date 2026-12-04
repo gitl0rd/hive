@@ -24,6 +24,8 @@ export interface Chrome {
   /** Flight log folded to its title bar (persisted in settings) */
   logCollapsed: boolean;
   onToggleLog: () => void;
+  /** Clock button on the landing row: open the focus timer for the winner */
+  onFocus?: () => void;
 }
 
 type Tab = 'spin' | 'today' | 'log' | 'flip';
@@ -103,6 +105,7 @@ export function MobileLayout({
                 onDone={actions.done}
                 onRemove={actions.remove}
                 onAgain={actions.spin}
+                onFocus={chrome.onFocus}
               />
             </View>
           ) : (

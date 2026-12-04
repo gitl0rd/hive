@@ -67,6 +67,8 @@ export interface BoardModel {
     deleteLanding: (l: Landing) => void;
     /** Back to the idle board (clear the landing / abort a flight). Changes nothing else. */
     reset: () => void;
+    /** Append a line to the flight log (focus timer start/end) */
+    logLine: (line: string) => void;
   };
 }
 
@@ -203,6 +205,7 @@ export function useBoard({
         settle();
         dispatch({ type: 'log', lines: [log.reset(new Date(), view.phase === 'flying')] });
       },
+      logLine: (line: string) => dispatch({ type: 'log', lines: [line] }),
       deleteLanding: (l: Landing) =>
         dispatch({ type: 'deleteLanding', at: l.at, flowerId: l.flowerId }),
       open: () => {

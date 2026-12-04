@@ -11,6 +11,9 @@ describe('log lines', () => {
     );
     expect(log.removed(at, 'Gym')).toBe('09:05 > rm gym --today');
     expect(log.done(at, 'Gym')).toBe('09:05 > done gym');
+    expect(log.focusStart(at, 'Gym', 25)).toBe('09:05 > focus gym --25m');
+    expect(log.focusEnd(at, true, 25)).toBe('09:05 > focus complete');
+    expect(log.focusEnd(at, false, 7)).toBe('09:05 > focus exit early ... 7m in');
     expect(log.sync(at, 3, 4)).toBe('09:05 > sync todoist ... +3 new, 4 hive kept');
   });
 

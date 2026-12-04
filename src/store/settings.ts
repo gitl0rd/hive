@@ -1,6 +1,7 @@
 // Small app settings (not secret). AsyncStorage.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { clampMinutes, FOCUS_DEFAULT_MINUTES } from '../domain/focusTimer';
 import { DEFAULT_THEME_ID, isThemeId, type ThemeId } from '../themes';
 
 export type Mode = 'todoist' | 'demo';
@@ -15,6 +16,8 @@ export interface Settings {
   theme: ThemeId;
   /** Flight log window folded down to its title bar */
   logCollapsed: boolean;
+  /** Last focus-timer length, minutes */
+  focusMinutes: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -23,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedMotion: false,
   theme: DEFAULT_THEME_ID,
   logCollapsed: false,
+  focusMinutes: FOCUS_DEFAULT_MINUTES,
 };
 const KEY = 'hive.settings';
 
@@ -39,6 +43,10 @@ export async function loadSettings(): Promise<Settings> {
       theme: isThemeId(s.theme) ? s.theme : DEFAULT_SETTINGS.theme,
       logCollapsed:
         typeof s.logCollapsed === 'boolean' ? s.logCollapsed : DEFAULT_SETTINGS.logCollapsed,
+      focusMinutes:
+        typeof s.focusMinutes === 'number'
+          ? clampMinutes(s.focusMinutes)
+          : DEFAULT_SETTINGS.focusMinutes,
     };
   } catch {
     return DEFAULT_SETTINGS;
